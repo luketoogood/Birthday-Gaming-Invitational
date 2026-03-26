@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell.exe -Command \"& ''C:\\\\Program Files\\\\nodejs\\\\npx.cmd'' create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias ''@/*'' --yes\")",
+      "Bash(cmd.exe /c \"set PATH=C:\\\\Program Files\\\\nodejs;%PATH% && cd /d \"\"C:\\\\Users\\\\Luke\\\\Documents\\\\LukesBirthdayWebsite\"\" && npx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias \"\"@/*\"\" --yes > C:\\\\Users\\\\Luke\\\\Documents\\\\LukesBirthdayWebsite\\\\output.txt 2>&1\")"
+    ]
+  }
+}

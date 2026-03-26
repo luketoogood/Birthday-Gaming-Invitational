@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+:root {
+  --green: #00ff87;
+  --green-dim: #00cc6a;
+  --green-dark: #003d20;
+  --bg: #0a0a0a;
+  --bg-card: #111111;
+  --bg-card2: #161616;
+  --border: #1a2e1a;
+  --text: #e8ffe8;
+  --text-dim: #7a9e7a;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--green-dark); border-radius: 3px; }
+
+.glow { text-shadow: 0 0 20px var(--green), 0 0 40px var(--green); }
+.glow-box { box-shadow: 0 0 20px rgba(0, 255, 135, 0.15); }
+.glow-box-strong { box-shadow: 0 0 30px rgba(0, 255, 135, 0.3); }
+
+.scanlines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+  pointer-events: none;
+}
