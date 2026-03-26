@@ -6,7 +6,8 @@ export default function OvecookedPage() {
       game="overcooked"
       title="Overcooked"
       emoji="🍳"
-      description="Round Robin — Everyone vs Everyone"
+      description="Round Robin — Best of 1"
+      maxScore={2}
     />
   );
 }

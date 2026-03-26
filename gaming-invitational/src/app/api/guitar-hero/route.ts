@@ -45,30 +45,44 @@ export async function GET() {
   return NextResponse.json({ players: withRanks, teamPoints });
 }
 
-// POST /api/guitar-hero — submit one player's scores
+// POST /api/guitar-hero — submit one round score for a player
 export async function POST(req: NextRequest) {
   const sql = getDb();
   const body = await req.json();
-  const { playerName, teamId, round1, round2, round3, teamCode } = body as {
+  const { playerName, teamId, round, score, teamCode } = body as {
     playerName: string;
     teamId: number;
-    round1?: number;
-    round2?: number;
-    round3?: number;
+    round: 1 | 2 | 3;
+    score: number;
     teamCode: string;
   };
+
+  if (![1, 2, 3].includes(round)) return NextResponse.json({ error: 'Invalid round' }, { status: 400 });
 
   const team = await sql`SELECT id, code FROM teams WHERE id = ${teamId}`;
   if (!team.length) return NextResponse.json({ error: 'Team not found' }, { status: 404 });
   if (!team[0].code) return NextResponse.json({ error: 'Codes not set up yet' }, { status: 400 });
   if (team[0].code !== teamCode) return NextResponse.json({ error: 'Invalid team code' }, { status: 401 });
 
-  await sql`
-    INSERT INTO guitar_hero_scores (player_name, team_id, round1, round2, round3, updated_at)
-    VALUES (${playerName}, ${teamId}, ${round1 ?? null}, ${round2 ?? null}, ${round3 ?? null}, NOW())
-    ON CONFLICT (player_name)
-    DO UPDATE SET round1 = ${round1 ?? null}, round2 = ${round2 ?? null}, round3 = ${round3 ?? null}, updated_at = NOW()
-  `;
+  if (round === 1) {
+    await sql`
+      INSERT INTO guitar_hero_scores (player_name, team_id, round1, updated_at)
+      VALUES (${playerName}, ${teamId}, ${score}, NOW())
+      ON CONFLICT (player_name) DO UPDATE SET round1 = ${score}, updated_at = NOW()
+    `;
+  } else if (round === 2) {
+    await sql`
+      INSERT INTO guitar_hero_scores (player_name, team_id, round2, updated_at)
+      VALUES (${playerName}, ${teamId}, ${score}, NOW())
+      ON CONFLICT (player_name) DO UPDATE SET round2 = ${score}, updated_at = NOW()
+    `;
+  } else {
+    await sql`
+      INSERT INTO guitar_hero_scores (player_name, team_id, round3, updated_at)
+      VALUES (${playerName}, ${teamId}, ${score}, NOW())
+      ON CONFLICT (player_name) DO UPDATE SET round3 = ${score}, updated_at = NOW()
+    `;
+  }
 
   return NextResponse.json({ ok: true });
 }

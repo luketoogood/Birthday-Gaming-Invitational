@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
-import { placementPoints, guitarHeroPoints } from '@/lib/scoring';
+import { placementPoints, jackboxPoints, guitarHeroPoints } from '@/lib/scoring';
 
 export async function GET() {
   const sql = getDb();
@@ -19,11 +19,8 @@ export async function GET() {
   for (const r of rrResults) {
     const game = r.game;
     if (r.home_score > r.away_score) {
-      rrPoints[r.home_team_id][game] = (rrPoints[r.home_team_id][game] ?? 0) + 3;
-    } else if (r.home_score < r.away_score) {
-      rrPoints[r.away_team_id][game] = (rrPoints[r.away_team_id][game] ?? 0) + 3;
-    } else {
       rrPoints[r.home_team_id][game] = (rrPoints[r.home_team_id][game] ?? 0) + 1;
+    } else if (r.home_score < r.away_score) {
       rrPoints[r.away_team_id][game] = (rrPoints[r.away_team_id][game] ?? 0) + 1;
     }
   }
@@ -65,7 +62,7 @@ export async function GET() {
   const jbTeamPoints: Record<number, number> = {};
   for (const team of teams) jbTeamPoints[team.id] = 0;
   for (const r of jbResults) {
-    jbTeamPoints[r.team_id] = (jbTeamPoints[r.team_id] ?? 0) + placementPoints(r.place);
+    jbTeamPoints[r.team_id] = (jbTeamPoints[r.team_id] ?? 0) + jackboxPoints(r.place);
   }
 
   const standings = teams.map(team => {

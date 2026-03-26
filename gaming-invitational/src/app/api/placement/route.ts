@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
-import { placementPoints } from '@/lib/scoring';
+import { placementPoints, jackboxPoints } from '@/lib/scoring';
 
 const VALID_GAMES = ['pummel-party', 'jackbox'];
 
@@ -35,12 +35,14 @@ export async function GET(req: NextRequest) {
 
   const rounds = [...new Set(results.map(r => r.round_number))].sort((a, b) => a - b);
 
+  const pointsFn = game === 'jackbox' ? jackboxPoints : placementPoints;
+
   const standings = teams.map(team => {
     const teamResults = results.filter(r => r.team_id === team.id);
-    const totalPoints = teamResults.reduce((sum, r) => sum + placementPoints(r.place), 0);
+    const totalPoints = teamResults.reduce((sum, r) => sum + pointsFn(r.place), 0);
     const roundData = rounds.map(rnd => {
       const res = teamResults.find(r => r.round_number === rnd);
-      return { round: rnd, place: res?.place ?? null, points: res ? placementPoints(res.place) : null };
+      return { round: rnd, place: res?.place ?? null, points: res ? pointsFn(res.place) : null };
     });
     return { ...team, totalPoints, rounds: roundData };
   });

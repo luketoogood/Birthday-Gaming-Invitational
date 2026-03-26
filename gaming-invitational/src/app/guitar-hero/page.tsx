@@ -45,9 +45,8 @@ export default function GuitarHeroPage() {
   const [selTeam, setSelTeam] = useState('');
   const [selPlayer, setSelPlayer] = useState('');
   const [selTeamId, setSelTeamId] = useState<number | null>(null);
-  const [round1, setRound1] = useState('');
-  const [round2, setRound2] = useState('');
-  const [round3, setRound3] = useState('');
+  const [selRound, setSelRound] = useState<1 | 2 | 3>(1);
+  const [score, setScore] = useState('');
   const [teamCode, setTeamCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -74,9 +73,9 @@ export default function GuitarHeroPage() {
     setSelPlayer(playerName);
     setSelTeamId(teamId);
     const existing = players.find(p => p.player_name === playerName);
-    setRound1(existing?.round1?.toString() ?? '');
-    setRound2(existing?.round2?.toString() ?? '');
-    setRound3(existing?.round3?.toString() ?? '');
+    const nextRound = existing?.round1 == null ? 1 : existing?.round2 == null ? 2 : 3;
+    setSelRound(nextRound as 1 | 2 | 3);
+    setScore('');
     setTeamCode('');
     setError('');
     setSuccess('');
@@ -86,25 +85,20 @@ export default function GuitarHeroPage() {
   const submit = async () => {
     if (!selTeamId) return;
     if (teamCode.length !== 4) { setError('Team code must be 4 digits'); return; }
+    const s = parseInt(score);
+    if (isNaN(s) || s < 0) { setError('Enter a valid score'); return; }
     setSubmitting(true);
     setError('');
     const res = await fetch('/api/guitar-hero', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        playerName: selPlayer,
-        teamId: selTeamId,
-        round1: round1 ? parseInt(round1) : undefined,
-        round2: round2 ? parseInt(round2) : undefined,
-        round3: round3 ? parseInt(round3) : undefined,
-        teamCode,
-      }),
+      body: JSON.stringify({ playerName: selPlayer, teamId: selTeamId, round: selRound, score: s, teamCode }),
     });
     const data = await res.json();
     setSubmitting(false);
     if (!res.ok) { setError(data.error ?? 'Something went wrong'); }
     else {
-      setSuccess('Scores saved!');
+      setSuccess('Score saved!');
       fetchData();
       setTimeout(() => { setModal(false); setSuccess(''); }, 1200);
     }
@@ -243,22 +237,28 @@ export default function GuitarHeroPage() {
             </div>
             <p className="text-[#7a9e7a] text-sm mb-4">{selTeam}</p>
 
-            <div className="grid grid-cols-3 gap-3 mb-4">
-              {[['Round 1', round1, setRound1], ['Round 2', round2, setRound2], ['Round 3', round3, setRound3]].map(
-                ([label, val, setter]) => (
-                  <div key={label as string}>
-                    <label className="block text-xs text-[#3a5e3a] mb-1 text-center">{label as string}</label>
-                    <input
-                      type="number"
-                      min="0"
-                      value={val as string}
-                      onChange={e => (setter as (v: string) => void)(e.target.value)}
-                      placeholder="0"
-                      className="w-full bg-[#111] border border-[#1a2e1a] rounded-lg p-3 text-center text-xl font-black text-[#00ff87] focus:border-[#00ff87]/60 focus:outline-none"
-                    />
-                  </div>
-                )
-              )}
+            <div className="flex gap-2 mb-4">
+              {([1, 2, 3] as const).map(r => (
+                <button
+                  key={r}
+                  onClick={() => setSelRound(r)}
+                  className={`flex-1 py-1.5 rounded text-xs font-bold transition-all border ${selRound === r ? 'border-[#00ff87] text-[#00ff87] bg-[#001a0d]' : 'border-[#1a2e1a] text-[#3a5e3a] hover:border-[#00ff87]/30'}`}
+                >
+                  Round {r}
+                </button>
+              ))}
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-xs text-[#3a5e3a] mb-1 text-center uppercase tracking-wider">Round {selRound} Score</label>
+              <input
+                type="number"
+                min="0"
+                value={score}
+                onChange={e => setScore(e.target.value)}
+                placeholder="0"
+                className="w-full bg-[#111] border border-[#1a2e1a] rounded-lg p-4 text-center text-3xl font-black text-[#00ff87] focus:border-[#00ff87]/60 focus:outline-none"
+              />
             </div>
 
             <div className="mb-6">

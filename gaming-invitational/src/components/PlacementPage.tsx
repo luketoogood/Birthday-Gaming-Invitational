@@ -9,7 +9,7 @@ interface TeamStanding {
 }
 
 const PLACE_LABELS: Record<number, string> = { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 5: '5th', 6: '6th' };
-const PLACE_POINTS: Record<number, number> = { 1: 10, 2: 8, 3: 6, 4: 4, 5: 2, 6: 1 };
+const DEFAULT_PLACE_POINTS: Record<number, number> = { 1: 10, 2: 8, 3: 6, 4: 4, 5: 2, 6: 1 };
 const MEDAL = ['🥇', '🥈', '🥉'];
 
 interface Props {
@@ -17,9 +17,11 @@ interface Props {
   title: string;
   emoji: string;
   description: string;
+  pointsMap?: Record<number, number>;
 }
 
-export default function PlacementPage({ game, title, emoji, description }: Props) {
+export default function PlacementPage({ game, title, emoji, description, pointsMap }: Props) {
+  const PLACE_POINTS = pointsMap ?? DEFAULT_PLACE_POINTS;
   const [standings, setStandings] = useState<TeamStanding[]>([]);
   const [rounds, setRounds] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);

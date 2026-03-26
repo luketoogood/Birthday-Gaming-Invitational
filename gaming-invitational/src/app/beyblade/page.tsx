@@ -7,6 +7,7 @@ export default function BeybladePage() {
       title="Beyblade"
       emoji="🪀"
       description="Round Robin — Best of 5"
+      maxScore={3}
     />
   );
 }

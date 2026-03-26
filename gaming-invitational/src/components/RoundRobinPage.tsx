@@ -10,9 +10,10 @@ interface Props {
   title: string;
   emoji: string;
   description: string;
+  maxScore?: number;
 }
 
-export default function RoundRobinPage({ game, title, emoji, description }: Props) {
+export default function RoundRobinPage({ game, title, emoji, description, maxScore }: Props) {
   const [teams, setTeams] = useState<Team[]>([]);
   const [results, setResults] = useState<Result[]>([]);
   const [standings, setStandings] = useState<Standing[]>([]);
@@ -48,12 +49,18 @@ export default function RoundRobinPage({ game, title, emoji, description }: Prop
   }, [fetchData]);
 
   const getResult = (homeId: number, awayId: number) => {
-    return results.find(r => r.home_team_id === homeId && r.away_team_id === awayId);
+    const direct = results.find(r => r.home_team_id === homeId && r.away_team_id === awayId);
+    if (direct) return direct;
+    const reverse = results.find(r => r.home_team_id === awayId && r.away_team_id === homeId);
+    if (reverse) return { ...reverse, home_score: reverse.away_score, away_score: reverse.home_score };
+    return undefined;
   };
 
   const openModal = (home: Team, away: Team) => {
-    setHomeTeam(home);
-    setAwayTeam(away);
+    // If result was stored in reverse order, open with canonical (stored) direction
+    const reverse = results.find(r => r.home_team_id === away.id && r.away_team_id === home.id);
+    setHomeTeam(reverse ? away : home);
+    setAwayTeam(reverse ? home : away);
     setHomeScore('');
     setAwayScore('');
     setHomeCode('');
@@ -130,8 +137,9 @@ export default function RoundRobinPage({ game, title, emoji, description }: Prop
                   <tr className="bg-[#111] border-b border-[#1a2e1a]">
                     <th className="px-2 py-2 text-[#3a5e3a] text-left w-24">HOME ↓ / AWAY →</th>
                     {teams.map(t => (
-                      <th key={t.id} className="px-2 py-2 text-[#7a9e7a] text-center font-medium whitespace-nowrap">
-                        {t.name.split(' & ')[0]}
+                      <th key={t.id} className="px-2 py-2 text-[#7a9e7a] text-center font-medium">
+                        <span className="block">{t.name.split(' & ')[0]}</span>
+                        <span className="block text-[#3a5e3a]">{t.name.split(' & ')[1]}</span>
                       </th>
                     ))}
                   </tr>
@@ -139,8 +147,9 @@ export default function RoundRobinPage({ game, title, emoji, description }: Prop
                 <tbody>
                   {teams.map(home => (
                     <tr key={home.id} className="border-b border-[#1a2e1a] hover:bg-[#0d0d0d]">
-                      <td className="px-2 py-2 text-[#7a9e7a] font-medium whitespace-nowrap">
-                        {home.name.split(' & ')[0]}
+                      <td className="px-2 py-2 text-[#7a9e7a] font-medium">
+                        <span className="block">{home.name.split(' & ')[0]}</span>
+                        <span className="block text-[#3a5e3a]">{home.name.split(' & ')[1]}</span>
                       </td>
                       {teams.map(away => {
                         if (home.id === away.id) {
@@ -239,32 +248,42 @@ export default function RoundRobinPage({ game, title, emoji, description }: Prop
             </div>
 
             {/* Scores */}
-            <div className="grid grid-cols-3 gap-3 mb-4 items-center">
-              <input
-                type="number"
-                min="0"
-                max="5"
-                value={homeScore}
-                onChange={e => setHomeScore(e.target.value)}
-                placeholder="0"
-                className="bg-[#111] border border-[#1a2e1a] rounded-lg p-3 text-center text-2xl font-black text-[#00ff87] focus:border-[#00ff87]/60 focus:outline-none w-full"
-              />
-              <div className="text-center text-[#3a5e3a]">—</div>
-              <input
-                type="number"
-                min="0"
-                max="5"
-                value={awayScore}
-                onChange={e => setAwayScore(e.target.value)}
-                placeholder="0"
-                className="bg-[#111] border border-[#1a2e1a] rounded-lg p-3 text-center text-2xl font-black text-[#00ff87] focus:border-[#00ff87]/60 focus:outline-none w-full"
-              />
+            <div className="grid grid-cols-3 gap-3 mb-4 items-end">
+              <div>
+                <label className="block text-xs text-[#3a5e3a] mb-1 text-center uppercase tracking-wider">
+                  {maxScore ? `0 – ${maxScore}` : 'score'}
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  max={maxScore}
+                  value={homeScore}
+                  onChange={e => setHomeScore(e.target.value)}
+                  placeholder="0"
+                  className="bg-[#111] border border-[#1a2e1a] rounded-lg p-3 text-center text-2xl font-black text-[#00ff87] focus:border-[#00ff87]/60 focus:outline-none w-full"
+                />
+              </div>
+              <div className="text-center text-[#3a5e3a] pb-3">—</div>
+              <div>
+                <label className="block text-xs text-[#3a5e3a] mb-1 text-center uppercase tracking-wider">
+                  {maxScore ? `0 – ${maxScore}` : 'score'}
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  max={maxScore}
+                  value={awayScore}
+                  onChange={e => setAwayScore(e.target.value)}
+                  placeholder="0"
+                  className="bg-[#111] border border-[#1a2e1a] rounded-lg p-3 text-center text-2xl font-black text-[#00ff87] focus:border-[#00ff87]/60 focus:outline-none w-full"
+                />
+              </div>
             </div>
 
             {/* Codes */}
             <div className="grid grid-cols-2 gap-3 mb-6">
               <div>
-                <label className="block text-xs text-[#3a5e3a] mb-1 uppercase tracking-wider">{homeTeam.name.split(' & ')[0]} Code</label>
+                <label className="block text-xs text-[#3a5e3a] mb-1 uppercase tracking-wider">{homeTeam.name} Code</label>
                 <input
                   type="password"
                   maxLength={4}
@@ -276,7 +295,7 @@ export default function RoundRobinPage({ game, title, emoji, description }: Prop
                 />
               </div>
               <div>
-                <label className="block text-xs text-[#3a5e3a] mb-1 uppercase tracking-wider">{awayTeam.name.split(' & ')[0]} Code</label>
+                <label className="block text-xs text-[#3a5e3a] mb-1 uppercase tracking-wider">{awayTeam.name} Code</label>
                 <input
                   type="password"
                   maxLength={4}

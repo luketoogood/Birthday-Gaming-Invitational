@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
         else losses++;
       }
     }
-    const points = wins * 3 + draws;
+    const points = wins;
     return { ...team, played, wins, draws, losses, points };
   });
 
